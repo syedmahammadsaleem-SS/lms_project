@@ -1,0 +1,95 @@
+{% extends "shared/base.html" %}
+{% block title %}Categories - Admin{% endblock %}
+{% block content %}
+<div class="d-flex">
+  <div class="dashboard-sidebar">
+    <div class="text-white-50 small mb-3 px-2 fw-bold">ADMIN PANEL</div>
+    <a class="sidebar-link" href="{{ url_for('admin.dashboard') }}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+    <a class="sidebar-link" href="{{ url_for('admin.users') }}"><i class="bi bi-people"></i> Manage Users</a>
+    <a class="sidebar-link" href="{{ url_for('admin.courses') }}"><i class="bi bi-book"></i> Manage Courses</a>
+    <a class="sidebar-link active" href="{{ url_for('admin.categories') }}"><i class="bi bi-tags"></i> Categories</a>
+    <a class="sidebar-link" href="{{ url_for('admin.announce') }}"><i class="bi bi-megaphone"></i> Announcements</a>
+    <a class="sidebar-link" href="{{ url_for('admin.reports') }}"><i class="bi bi-bar-chart"></i> Reports</a>
+    <div class="sidebar-section">ACCOUNT</div>
+    <a class="sidebar-link" href="{{ url_for('auth.logout') }}"><i class="bi bi-box-arrow-right"></i> Logout</a>
+  </div>
+
+  <div class="dashboard-content flex-grow-1">
+    <h2 class="fw-bold mb-4">Course Categories</h2>
+    <div class="row g-4">
+
+      <!-- Add Category -->
+      <div class="col-lg-4">
+        <div class="card">
+          <div class="card-body p-4">
+            <h5 class="fw-bold mb-3">➕ Add Category</h5>
+            <form method="POST" action="{{ url_for('admin.add_category') }}">
+              <div class="mb-3">
+                <label class="form-label">Name *</label>
+                <input type="text" name="name" class="form-control" required
+                       placeholder="e.g. Programming">
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Icon (Emoji)</label>
+                <input type="text" name="icon" class="form-control"
+                       placeholder="e.g. 💻" value="📚" maxlength="4">
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Description</label>
+                <textarea name="description" class="form-control" rows="2"
+                          placeholder="Brief description..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary w-100">Add Category</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Categories List -->
+      <div class="col-lg-8">
+        <div class="card">
+          <div class="card-body p-4">
+            <h5 class="fw-bold mb-3">All Categories</h5>
+            {% if categories %}
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead>
+                  <tr>
+                    <th>Icon</th>
+                    <th>Name</th>
+                    <th>Courses</th>
+                    <th>Description</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for cat in categories %}
+                  <tr>
+                    <td class="fs-4">{{ cat.icon }}</td>
+                    <td class="fw-semibold">{{ cat.name }}</td>
+                    <td>{{ cat.courses|length }}</td>
+                    <td class="small text-muted">{{ cat.description[:40] or '–' }}</td>
+                    <td>
+                      <form method="POST" action="{{ url_for('admin.delete_category', cat_id=cat.id) }}"
+                            id="del-cat-{{ cat.id }}">
+                        <button type="button" class="btn btn-sm btn-outline-danger"
+                                onclick="confirmDelete('del-cat-{{ cat.id }}', '{{ cat.name }}')">
+                          Delete
+                        </button>
+                      </form>
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            {% else %}
+            <div class="text-muted text-center py-3">No categories yet.</div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

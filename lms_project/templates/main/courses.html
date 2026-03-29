@@ -1,0 +1,128 @@
+{% extends "shared/base.html" %}
+{% from 'shared/course_card.html' import course_card %}
+{% block title %}Browse Courses - EduFlow{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div class="container-xl">
+    <h1><i class="bi bi-book me-2"></i>Browse Courses</h1>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li>
+        <li class="breadcrumb-item active">Courses</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+
+<div class="container-xl py-4">
+  <!-- Search & Filters -->
+  <div class="card mb-4">
+    <div class="card-body">
+      <form method="GET" class="row g-3 align-items-end">
+        <div class="col-md-5">
+          <label class="form-label fw-semibold">Search</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-search"></i></span>
+            <input type="text" name="q" class="form-control"
+                   placeholder="Search courses..."
+                   value="{{ search }}">
+          </div>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-semibold">Category</label>
+          <select name="category" class="form-select">
+            <option value="">All Categories</option>
+            {% for cat in categories %}
+            <option value="{{ cat.id }}"
+                    {{ 'selected' if selected_category == cat.id }}>
+              {{ cat.icon }} {{ cat.name }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label fw-semibold">Level</label>
+          <select name="level" class="form-select">
+            <option value="">All Levels</option>
+            <option value="Beginner" {{ 'selected' if selected_level == 'Beginner' }}>Beginner</option>
+            <option value="Intermediate" {{ 'selected' if selected_level == 'Intermediate' }}>Intermediate</option>
+            <option value="Advanced" {{ 'selected' if selected_level == 'Advanced' }}>Advanced</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <button type="submit" class="btn btn-primary w-100">
+            <i class="bi bi-filter me-1"></i>Filter
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Results count -->
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <div class="text-muted small">
+      Showing {{ courses.total }} course{{ 's' if courses.total != 1 }}
+      {% if search %}for "<strong>{{ search }}</strong>"{% endif %}
+    </div>
+    {% if search or selected_category or selected_level %}
+    <a href="{{ url_for('main.courses') }}" class="btn btn-sm btn-outline-secondary">
+      <i class="bi bi-x me-1"></i>Clear Filters
+    </a>
+    {% endif %}
+  </div>
+
+  <!-- Course Grid -->
+  {% if courses.items %}
+  <div class="row g-4">
+    {% for course in courses.items %}
+    <div class="col-md-6 col-lg-4">
+      {{ course_card(course) }}
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Pagination -->
+  {% if courses.pages > 1 %}
+  <nav class="mt-5 d-flex justify-content-center">
+    <ul class="pagination">
+      {% if courses.has_prev %}
+      <li class="page-item">
+        <a class="page-link" href="{{ url_for('main.courses', page=courses.prev_num, q=search, category=selected_category, level=selected_level) }}">
+          ← Previous
+        </a>
+      </li>
+      {% endif %}
+      {% for p in courses.iter_pages() %}
+        {% if p %}
+        <li class="page-item {{ 'active' if p == courses.page }}">
+          <a class="page-link" href="{{ url_for('main.courses', page=p, q=search, category=selected_category, level=selected_level) }}">{{ p }}</a>
+        </li>
+        {% else %}
+        <li class="page-item disabled"><span class="page-link">…</span></li>
+        {% endif %}
+      {% endfor %}
+      {% if courses.has_next %}
+      <li class="page-item">
+        <a class="page-link" href="{{ url_for('main.courses', page=courses.next_num, q=search, category=selected_category, level=selected_level) }}">
+          Next →
+        </a>
+      </li>
+      {% endif %}
+    </ul>
+  </nav>
+  {% endif %}
+
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">🔍</div>
+    <h4>No courses found</h4>
+    <p>Try different search terms or clear the filters.</p>
+    <a href="{{ url_for('main.courses') }}" class="btn btn-outline-primary mt-3">
+      Clear Filters
+    </a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

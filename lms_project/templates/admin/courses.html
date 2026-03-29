@@ -1,0 +1,93 @@
+{% extends "shared/base.html" %}
+{% block title %}Manage Courses - Admin{% endblock %}
+{% block content %}
+<div class="d-flex">
+  <div class="dashboard-sidebar">
+    <div class="text-white-50 small mb-3 px-2 fw-bold">ADMIN PANEL</div>
+    <a class="sidebar-link" href="{{ url_for('admin.dashboard') }}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+    <a class="sidebar-link" href="{{ url_for('admin.users') }}"><i class="bi bi-people"></i> Manage Users</a>
+    <a class="sidebar-link active" href="{{ url_for('admin.courses') }}"><i class="bi bi-book"></i> Manage Courses</a>
+    <a class="sidebar-link" href="{{ url_for('admin.categories') }}"><i class="bi bi-tags"></i> Categories</a>
+    <a class="sidebar-link" href="{{ url_for('admin.announce') }}"><i class="bi bi-megaphone"></i> Announcements</a>
+    <a class="sidebar-link" href="{{ url_for('admin.reports') }}"><i class="bi bi-bar-chart"></i> Reports</a>
+    <div class="sidebar-section">ACCOUNT</div>
+    <a class="sidebar-link" href="{{ url_for('auth.logout') }}"><i class="bi bi-box-arrow-right"></i> Logout</a>
+  </div>
+
+  <div class="dashboard-content flex-grow-1">
+    <h2 class="fw-bold mb-4">Manage Courses</h2>
+    <div class="card">
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead>
+              <tr>
+                <th class="ps-4">Course</th>
+                <th>Teacher</th>
+                <th>Students</th>
+                <th>Status</th>
+                <th>Created</th>
+                <th class="pe-4">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for course in courses.items %}
+              <tr>
+                <td class="ps-4">
+                  <div class="fw-semibold small">{{ course.title }}</div>
+                  <div class="text-muted" style="font-size:.72rem;">
+                    {{ course.level }} · {{ course.lesson_count }} lessons
+                  </div>
+                </td>
+                <td class="small">{{ course.teacher.full_name }}</td>
+                <td class="small">{{ course.student_count }}</td>
+                <td>
+                  {% if course.is_published %}
+                  <span class="badge bg-success">Published</span>
+                  {% else %}
+                  <span class="badge bg-warning text-dark">Draft</span>
+                  {% endif %}
+                </td>
+                <td class="small text-muted">{{ course.created_at.strftime('%d %b %Y') }}</td>
+                <td class="pe-4">
+                  <div class="d-flex gap-2">
+                    <form method="POST" action="{{ url_for('admin.toggle_course_publish', course_id=course.id) }}">
+                      <button type="submit" class="btn btn-sm {{ 'btn-warning' if course.is_published else 'btn-success' }}">
+                        {{ 'Unpublish' if course.is_published else 'Publish' }}
+                      </button>
+                    </form>
+                    <form method="POST" action="{{ url_for('admin.delete_course', course_id=course.id) }}"
+                          id="del-c-{{ course.id }}">
+                      <button type="button" class="btn btn-sm btn-outline-danger"
+                              onclick="confirmDelete('del-c-{{ course.id }}', '{{ course.title }}')">
+                        Delete
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        {% if courses.pages > 1 %}
+        <div class="p-3 d-flex justify-content-center">
+          <nav>
+            <ul class="pagination pagination-sm mb-0">
+              {% for p in courses.iter_pages() %}
+                {% if p %}
+                <li class="page-item {{ 'active' if p == courses.page }}">
+                  <a class="page-link" href="{{ url_for('admin.courses', page=p) }}">{{ p }}</a>
+                </li>
+                {% endif %}
+              {% endfor %}
+            </ul>
+          </nav>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

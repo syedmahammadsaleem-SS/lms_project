@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+venv/
+env/
+.venv/
+
+# Flask / App
+*.db
+*.sqlite
+*.sqlite3
+instance/
+.webassets-cache
+
+# Environment
+.env
+*.env
+
+# Uploads (don't commit user uploads)
+static/uploads/videos/*
+static/uploads/pdfs/*
+static/uploads/notes/*
+static/uploads/images/*
+!static/uploads/videos/.gitkeep
+!static/uploads/pdfs/.gitkeep
+!static/uploads/images/.gitkeep
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Logs
+*.log

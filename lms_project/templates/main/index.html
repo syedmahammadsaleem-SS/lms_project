@@ -1,0 +1,237 @@
+{% extends "shared/base.html" %}
+{% from 'shared/course_card.html' import course_card %}
+
+{% block title %}EduFlow LMS - Learn Without Limits{% endblock %}
+
+{% block content %}
+
+<!-- ── HERO SECTION ──────────────────────────────────────────────────── -->
+<section class="hero-section">
+  <div class="container-xl position-relative" style="z-index:1;">
+    <div class="row align-items-center gy-5">
+      <div class="col-lg-6">
+        <div class="badge bg-warning text-dark fw-semibold mb-3 px-3 py-2">
+          🚀 Free Learning Platform
+        </div>
+        <h1 class="mb-4">
+          Learn Skills That<br>
+          <span class="highlight">Shape Your Future</span>
+        </h1>
+        <p class="text-white-50 mb-5 fs-5 lh-lg">
+          Access high-quality courses, interactive quizzes, and expert teachers —
+          all in one place. Learn at your own pace and earn certificates.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          {% if not current_user.is_authenticated %}
+          <a href="{{ url_for('auth.register') }}"
+             class="btn btn-warning btn-lg fw-bold px-5">
+            Start Learning Free
+          </a>
+          <a href="{{ url_for('main.courses') }}"
+             class="btn btn-outline-light btn-lg px-4">
+            Browse Courses
+          </a>
+          {% else %}
+          <a href="{{ url_for('main.courses') }}"
+             class="btn btn-warning btn-lg fw-bold px-5">
+            Browse Courses
+          </a>
+          {% endif %}
+        </div>
+
+        <!-- Stat pills -->
+        <div class="d-flex flex-wrap gap-4 mt-5">
+          {% for icon, val, label in [
+            ('📚', stats.total_courses, 'Courses'),
+            ('👨‍🎓', stats.total_students, 'Students'),
+            ('👨‍🏫', stats.total_teachers, 'Teachers')
+          ] %}
+          <div class="text-center">
+            <div class="fs-2 fw-bold text-white stat-number"
+                 data-target="{{ val }}">{{ val }}</div>
+            <div class="text-white-50 small">{{ icon }} {{ label }}</div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="col-lg-6 text-center d-none d-lg-block">
+        <!-- Decorative floating cards -->
+        <div class="position-relative" style="height:420px;">
+          <div class="position-absolute p-4 bg-white rounded-xl shadow-soft"
+               style="top:10%;left:5%;width:200px;animation:float1 4s ease-in-out infinite;">
+            <div class="fs-3 mb-2">📊</div>
+            <div class="fw-bold small">Progress Tracking</div>
+            <div class="text-muted" style="font-size:.75rem;">Monitor your growth</div>
+            <div class="progress mt-2" style="height:6px;">
+              <div class="progress-bar" style="width:72%;"></div>
+            </div>
+          </div>
+          <div class="position-absolute p-4 bg-white rounded-xl shadow-soft"
+               style="top:5%;right:5%;width:200px;animation:float2 5s ease-in-out infinite;">
+            <div class="fs-3 mb-2">🏆</div>
+            <div class="fw-bold small">Earn Certificates</div>
+            <div class="text-muted" style="font-size:.75rem;">Verify your skills</div>
+          </div>
+          <div class="position-absolute p-4 bg-white rounded-xl shadow-soft"
+               style="bottom:10%;left:10%;width:200px;animation:float3 3.5s ease-in-out infinite;">
+            <div class="fs-3 mb-2">📹</div>
+            <div class="fw-bold small">Video Lessons</div>
+            <div class="text-muted" style="font-size:.75rem;">Learn from experts</div>
+          </div>
+          <div class="position-absolute p-4 bg-white rounded-xl shadow-soft"
+               style="bottom:5%;right:8%;width:200px;animation:float1 4.5s ease-in-out infinite;">
+            <div class="fs-3 mb-2">📝</div>
+            <div class="fw-bold small">Smart Quizzes</div>
+            <div class="text-muted" style="font-size:.75rem;">Test your knowledge</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CATEGORIES ────────────────────────────────────────────────────── -->
+{% if categories %}
+<section class="py-5 bg-white border-bottom">
+  <div class="container-xl">
+    <div class="text-center mb-4">
+      <div class="fw-bold text-muted small text-uppercase letter-spacing-2">
+        Explore Categories
+      </div>
+    </div>
+    <div class="row g-3 justify-content-center">
+      {% for cat in categories %}
+      <div class="col-6 col-md-3 col-lg-2">
+        <a href="{{ url_for('main.courses', category=cat.id) }}"
+           class="text-decoration-none">
+          <div class="text-center p-3 rounded-xl border hover-lift"
+               style="transition:all .25s;cursor:pointer;"
+               onmouseover="this.style.background='#f0f9ff';this.style.borderColor='#2563eb';"
+               onmouseout="this.style.background='';this.style.borderColor='';">
+            <div class="fs-2 mb-1">{{ cat.icon }}</div>
+            <div class="fw-semibold small text-dark">{{ cat.name }}</div>
+            <div class="text-muted" style="font-size:.75rem;">
+              {{ cat.courses|length }} courses
+            </div>
+          </div>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ── FEATURED COURSES ──────────────────────────────────────────────── -->
+<section class="py-5">
+  <div class="container-xl">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+      <div>
+        <div class="section-title mb-1">Featured Courses</div>
+        <p class="text-muted mb-0">Handpicked courses to kickstart your learning journey</p>
+      </div>
+      <a href="{{ url_for('main.courses') }}" class="btn btn-outline-primary">
+        View All <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+
+    {% if featured_courses %}
+    <div class="row g-4">
+      {% for course in featured_courses %}
+      <div class="col-md-6 col-lg-4">
+        {{ course_card(course) }}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">📚</div>
+      <h4>No Courses Yet</h4>
+      <p>Courses will appear here once teachers publish them.</p>
+      {% if current_user.is_authenticated and current_user.role == 'teacher' %}
+      <a href="{{ url_for('teacher.create_course') }}" class="btn btn-primary mt-3">
+        Create First Course
+      </a>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- ── FEATURES SECTION ──────────────────────────────────────────────── -->
+<section class="py-5 bg-white">
+  <div class="container-xl">
+    <div class="text-center mb-5">
+      <div class="section-title">Why Choose EduFlow?</div>
+      <p class="section-subtitle mx-auto">
+        Everything you need to learn effectively, all in one platform.
+      </p>
+    </div>
+    <div class="row g-4">
+      {% for icon, title, desc, color in [
+        ('📹', 'Video Lessons', 'Watch high-quality video tutorials from expert teachers at your own pace.', '#dbeafe'),
+        ('📝', 'Interactive Quizzes', 'Test your understanding with auto-graded MCQ quizzes after each topic.', '#d1fae5'),
+        ('📊', 'Progress Tracking', 'Monitor your learning journey with detailed progress dashboards.', '#ede9fe'),
+        ('🏆', 'Certificates', 'Earn verified certificates upon completing courses — great for your resume!', '#fef3c7'),
+        ('📁', 'Study Materials', 'Download PDFs, notes, and assignments for offline studying.', '#fee2e2'),
+        ('👨‍🏫', 'Expert Teachers', 'Learn from verified teachers with real-world expertise.', '#f0fdf4')
+      ] %}
+      <div class="col-md-6 col-lg-4">
+        <div class="card p-4 h-100 border-0 shadow-sm">
+          <div class="d-inline-flex align-items-center justify-content-center
+                      rounded-xl mb-3 fs-2"
+               style="background:{{ color }};width:56px;height:56px;">
+            {{ icon }}
+          </div>
+          <h5 class="fw-bold mb-2">{{ title }}</h5>
+          <p class="text-muted small mb-0">{{ desc }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA SECTION ───────────────────────────────────────────────────── -->
+{% if not current_user.is_authenticated %}
+<section class="py-5" style="background:linear-gradient(135deg,#1e1b4b,#2563eb);">
+  <div class="container-xl text-center">
+    <div class="fs-2 fw-bold text-white mb-3">
+      Ready to Start Learning?
+    </div>
+    <p class="text-white-50 mb-4 fs-5">
+      Join our community and unlock your full potential today.
+    </p>
+    <div class="d-flex gap-3 justify-content-center flex-wrap">
+      <a href="{{ url_for('auth.register') }}"
+         class="btn btn-warning btn-lg fw-bold px-5">
+        Get Started Free
+      </a>
+      <a href="{{ url_for('main.courses') }}"
+         class="btn btn-outline-light btn-lg px-4">
+        Browse Courses
+      </a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_css %}
+<style>
+@keyframes float1 {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+@keyframes float2 {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-18px); }
+}
+@keyframes float3 {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+</style>
+{% endblock %}

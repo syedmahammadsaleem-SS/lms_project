@@ -1,0 +1,40 @@
+{% extends "shared/base.html" %}
+{% block title %}Create Quiz - EduFlow{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="container-xl"><h1>📝 Create Quiz</h1></div>
+</div>
+<div class="container-xl py-4" style="max-width:600px;">
+  <div class="card">
+    <div class="card-body p-5">
+      <form method="POST">
+        <div class="mb-3">
+          <label class="form-label">Quiz Title *</label>
+          <input type="text" name="title" class="form-control" required
+                 placeholder="e.g. Python Basics Quiz">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Description</label>
+          <textarea name="description" class="form-control" rows="3"
+                    placeholder="What does this quiz test?"></textarea>
+        </div>
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <label class="form-label">Time Limit (minutes)</label>
+            <input type="number" name="time_limit" class="form-control"
+                   value="30" min="5" max="180">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Pass Score (%)</label>
+            <input type="number" name="pass_score" class="form-control"
+                   value="60" min="1" max="100">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary w-100">
+          Create Quiz &amp; Add Questions →
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,111 @@
+{% extends "shared/base.html" %}
+{% block title %}Reports - Admin{% endblock %}
+{% block content %}
+<div class="d-flex">
+  <div class="dashboard-sidebar">
+    <div class="text-white-50 small mb-3 px-2 fw-bold">ADMIN PANEL</div>
+    <a class="sidebar-link" href="{{ url_for('admin.dashboard') }}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+    <a class="sidebar-link" href="{{ url_for('admin.users') }}"><i class="bi bi-people"></i> Manage Users</a>
+    <a class="sidebar-link" href="{{ url_for('admin.courses') }}"><i class="bi bi-book"></i> Manage Courses</a>
+    <a class="sidebar-link" href="{{ url_for('admin.categories') }}"><i class="bi bi-tags"></i> Categories</a>
+    <a class="sidebar-link" href="{{ url_for('admin.announce') }}"><i class="bi bi-megaphone"></i> Announcements</a>
+    <a class="sidebar-link active" href="{{ url_for('admin.reports') }}"><i class="bi bi-bar-chart"></i> Reports</a>
+    <div class="sidebar-section">ACCOUNT</div>
+    <a class="sidebar-link" href="{{ url_for('auth.logout') }}"><i class="bi bi-box-arrow-right"></i> Logout</a>
+  </div>
+
+  <div class="dashboard-content flex-grow-1">
+    <h2 class="fw-bold mb-4">📊 System Reports</h2>
+
+    <!-- Quiz stats summary -->
+    {% if quiz_stats %}
+    <div class="row g-3 mb-4">
+      <div class="col-sm-6 col-lg-3">
+        <div class="stat-card stat-blue">
+          <div class="stat-icon fs-2">📝</div>
+          <div class="stat-number">{{ quiz_stats.total or 0 }}</div>
+          <div class="stat-label">Total Quiz Attempts</div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="stat-card stat-green">
+          <div class="stat-icon fs-2">✅</div>
+          <div class="stat-number">{{ quiz_stats.passed or 0 }}</div>
+          <div class="stat-label">Passed</div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="stat-card stat-amber">
+          <div class="stat-icon fs-2">📈</div>
+          <div class="stat-number">
+            {% if quiz_stats.total and quiz_stats.total > 0 %}
+              {{ ((quiz_stats.passed or 0) / quiz_stats.total * 100)|round(1) }}%
+            {% else %}0%{% endif %}
+          </div>
+          <div class="stat-label">Pass Rate</div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Top Courses -->
+    <div class="card">
+      <div class="card-body p-4">
+        <h5 class="fw-bold mb-4">🏆 Top Courses by Enrollment</h5>
+        {% if top_courses %}
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Course</th>
+                <th>Teacher</th>
+                <th>Enrollments</th>
+                <th>Rating</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for course, enroll_count in top_courses %}
+              <tr>
+                <td class="fw-bold text-muted">{{ loop.index }}</td>
+                <td>
+                  <div class="fw-semibold small">{{ course.title }}</div>
+                  <div class="text-muted" style="font-size:.72rem;">{{ course.level }}</div>
+                </td>
+                <td class="small">{{ course.teacher.full_name }}</td>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="progress flex-grow-1" style="height:6px;min-width:80px;">
+                      {% set max_e = top_courses[0][1] if top_courses else 1 %}
+                      <div class="progress-bar" style="width:{{ (enroll_count / max_e * 100)|round }}%;"></div>
+                    </div>
+                    <span class="fw-bold small">{{ enroll_count }}</span>
+                  </div>
+                </td>
+                <td>
+                  <span class="stars" style="font-size:.9rem;">
+                    {% for i in range(1,6) %}{{ '★' if i <= course.avg_rating else '☆' }}{% endfor %}
+                  </span>
+                  <span class="text-muted small ms-1">{{ course.avg_rating }}</span>
+                </td>
+                <td>
+                  {% if course.is_published %}
+                  <span class="badge bg-success">Live</span>
+                  {% else %}
+                  <span class="badge bg-secondary">Draft</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="text-muted text-center py-4">No enrollment data yet.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends "shared/base.html" %}
+{% block title %}My Profile - EduFlow{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container-xl">
+    <h1>👤 My Profile</h1>
+  </div>
+</div>
+
+<div class="container-xl py-5" style="max-width:700px;">
+  <div class="card">
+    <div class="card-body p-5">
+      <div class="text-center mb-4">
+        <div class="avatar-lg mx-auto mb-3">
+          {{ current_user.full_name[0].upper() }}
+        </div>
+        <h4 class="fw-bold">{{ current_user.full_name }}</h4>
+        <span class="badge role-badge-{{ current_user.role }}">
+          {{ current_user.role.title() }}
+        </span>
+      </div>
+
+      <form method="POST">
+        <div class="mb-3">
+          <label class="form-label">Full Name</label>
+          <input type="text" name="full_name" class="form-control"
+                 value="{{ current_user.full_name }}" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Email</label>
+          <input type="email" class="form-control"
+                 value="{{ current_user.email }}" disabled>
+          <div class="form-text">Email cannot be changed.</div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Username</label>
+          <div class="input-group">
+            <span class="input-group-text">@</span>
+            <input type="text" class="form-control"
+                   value="{{ current_user.username }}" disabled>
+          </div>
+        </div>
+        <div class="mb-4">
+          <label class="form-label">Bio</label>
+          <textarea name="bio" class="form-control" rows="3"
+                    placeholder="Tell us a bit about yourself...">{{ current_user.bio or '' }}</textarea>
+        </div>
+        <button type="submit" class="btn btn-primary w-100">
+          Save Changes
+        </button>
+      </form>
+
+      <hr class="my-4">
+      <div class="row g-3 text-center">
+        <div class="col-4">
+          <div class="fw-bold fs-4 text-primary">{{ current_user.enrollments|length }}</div>
+          <div class="text-muted small">Enrolled</div>
+        </div>
+        <div class="col-4">
+          <div class="fw-bold fs-4 text-success">
+            {{ current_user.enrollments | selectattr('is_completed') | list | length }}
+          </div>
+          <div class="text-muted small">Completed</div>
+        </div>
+        <div class="col-4">
+          <div class="fw-bold fs-4 text-warning">
+            {{ current_user.certificates|length }}
+          </div>
+          <div class="text-muted small">Certificates</div>
+        </div>
+      </div>
+
+      <div class="text-muted small text-center mt-3">
+        Member since {{ current_user.created_at.strftime('%B %Y') }}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

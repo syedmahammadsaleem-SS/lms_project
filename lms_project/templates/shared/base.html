@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}EduFlow LMS{% endblock %}</title>
+
+  <!-- Bootstrap 5 CSS (responsive layout) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <!-- Custom CSS -->
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- ── NAVBAR ─────────────────────────────────────────────────────────── -->
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top" id="mainNav">
+  <div class="container-xl">
+
+    <!-- Brand Logo -->
+    <a class="navbar-brand fw-bold fs-4" href="{{ url_for('main.index') }}">
+      <span class="brand-icon">🎓</span>
+      Edu<span class="text-warning">Flow</span>
+    </a>
+
+    <!-- Mobile toggle button -->
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse"
+            data-bs-target="#navbarMain">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarMain">
+
+      <!-- Center nav links -->
+      <ul class="navbar-nav mx-auto">
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('main.index') }}">
+            <i class="bi bi-house me-1"></i>Home
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('main.courses') }}">
+            <i class="bi bi-book me-1"></i>Courses
+          </a>
+        </li>
+      </ul>
+
+      <!-- Right nav: logged in vs not -->
+      <ul class="navbar-nav align-items-center gap-2">
+        {% if current_user.is_authenticated %}
+
+          <!-- Notifications Bell -->
+          <li class="nav-item dropdown">
+            <a class="nav-link position-relative" href="#" data-bs-toggle="dropdown">
+              <i class="bi bi-bell fs-5"></i>
+              {% set unread = current_user.notifications | selectattr('is_read', 'equalto', False) | list %}
+              {% if unread %}
+                <span class="badge bg-danger position-absolute top-0 start-100 translate-middle rounded-pill">
+                  {{ unread|length }}
+                </span>
+              {% endif %}
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end notification-dropdown shadow-lg">
+              <li class="dropdown-header d-flex justify-content-between align-items-center px-3 py-2">
+                <span class="fw-bold">Notifications</span>
+                <a href="#" class="small text-primary" onclick="markAllRead()">Mark all read</a>
+              </li>
+              <li><hr class="dropdown-divider m-0"></li>
+              {% if unread %}
+                {% for notif in unread[:5] %}
+                  <li>
+                    <a class="dropdown-item notif-item py-2 px-3" href="{{ notif.link or '#' }}">
+                      <div class="d-flex gap-2">
+                        <span class="fs-5">{{ notif.icon }}</span>
+                        <div>
+                          <div class="fw-semibold small">{{ notif.title }}</div>
+                          <div class="text-muted smaller">{{ notif.message[:60] }}...</div>
+                        </div>
+                      </div>
+                    </a>
+                  </li>
+                {% endfor %}
+              {% else %}
+                <li class="text-center py-3 text-muted small">
+                  <i class="bi bi-check2-all me-1"></i>All caught up!
+                </li>
+              {% endif %}
+            </ul>
+          </li>
+
+          <!-- User Dropdown -->
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#"
+               data-bs-toggle="dropdown">
+              <div class="avatar-sm">
+                {{ current_user.full_name[0].upper() }}
+              </div>
+              <span class="d-none d-md-inline">{{ current_user.full_name.split()[0] }}</span>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end shadow">
+              <li class="px-3 py-2">
+                <div class="fw-semibold">{{ current_user.full_name }}</div>
+                <div class="text-muted small">
+                  <span class="badge role-badge-{{ current_user.role }}">{{ current_user.role.title() }}</span>
+                </div>
+              </li>
+              <li><hr class="dropdown-divider"></li>
+
+              {% if current_user.role == 'student' %}
+                <li><a class="dropdown-item" href="{{ url_for('student.dashboard') }}">
+                  <i class="bi bi-speedometer2 me-2"></i>Dashboard
+                </a></li>
+                <li><a class="dropdown-item" href="{{ url_for('student.profile') }}">
+                  <i class="bi bi-person me-2"></i>My Profile
+                </a></li>
+                <li><a class="dropdown-item" href="{{ url_for('student.certificates') }}">
+                  <i class="bi bi-award me-2"></i>My Certificates
+                </a></li>
+              {% elif current_user.role == 'teacher' %}
+                <li><a class="dropdown-item" href="{{ url_for('teacher.dashboard') }}">
+                  <i class="bi bi-speedometer2 me-2"></i>Dashboard
+                </a></li>
+                <li><a class="dropdown-item" href="{{ url_for('teacher.create_course') }}">
+                  <i class="bi bi-plus-circle me-2"></i>Create Course
+                </a></li>
+              {% elif current_user.role == 'admin' %}
+                <li><a class="dropdown-item" href="{{ url_for('admin.dashboard') }}">
+                  <i class="bi bi-speedometer2 me-2"></i>Admin Panel
+                </a></li>
+                <li><a class="dropdown-item" href="{{ url_for('admin.users') }}">
+                  <i class="bi bi-people me-2"></i>Manage Users
+                </a></li>
+              {% endif %}
+
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}">
+                  <i class="bi bi-box-arrow-right me-2"></i>Logout
+                </a>
+              </li>
+            </ul>
+          </li>
+
+        {% else %}
+          <!-- Not logged in -->
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('auth.login') }}">Login</a>
+          </li>
+          <li class="nav-item">
+            <a class="btn btn-warning fw-semibold px-4" href="{{ url_for('auth.register') }}">
+              Get Started
+            </a>
+          </li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ── FLASH MESSAGES ──────────────────────────────────────────────────── -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-container">
+      {% for category, message in messages %}
+        <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show shadow-sm"
+             role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<!-- ── MAIN CONTENT ────────────────────────────────────────────────────── -->
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<!-- ── FOOTER ─────────────────────────────────────────────────────────── -->
+<footer class="site-footer mt-5">
+  <div class="container-xl">
+    <div class="row gy-4">
+      <div class="col-lg-4">
+        <div class="fs-4 fw-bold text-white mb-2">🎓 Edu<span class="text-warning">Flow</span></div>
+        <p class="text-muted small">
+          A modern learning management system designed to make education accessible and engaging for everyone.
+        </p>
+      </div>
+      <div class="col-lg-2 col-6">
+        <div class="fw-semibold text-white mb-3">Platform</div>
+        <ul class="list-unstyled footer-links">
+          <li><a href="{{ url_for('main.courses') }}">Browse Courses</a></li>
+          <li><a href="{{ url_for('auth.register') }}">Sign Up Free</a></li>
+          <li><a href="{{ url_for('auth.login') }}">Log In</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-2 col-6">
+        <div class="fw-semibold text-white mb-3">For Teachers</div>
+        <ul class="list-unstyled footer-links">
+          <li><a href="{{ url_for('auth.register') }}">Teach on EduFlow</a></li>
+          <li><a href="#">Teacher Guide</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-4">
+        <div class="fw-semibold text-white mb-3">Tech Stack</div>
+        <div class="d-flex flex-wrap gap-2">
+          <span class="badge bg-secondary">Flask</span>
+          <span class="badge bg-secondary">SQLite</span>
+          <span class="badge bg-secondary">Bootstrap 5</span>
+          <span class="badge bg-secondary">Python</span>
+          <span class="badge bg-secondary">JavaScript</span>
+        </div>
+      </div>
+    </div>
+    <hr class="border-secondary mt-4">
+    <div class="text-center text-muted small py-2">
+      © 2024 EduFlow LMS. Built as a College Project with ❤️ using Flask &amp; Bootstrap.
+    </div>
+  </div>
+</footer>
+
+<!-- Bootstrap JS Bundle (includes Popper) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Custom JS -->
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+<script>
+function markAllRead() {
+  fetch('/student/notifications/mark-read', {method: 'POST'})
+    .then(() => location.reload());
+}
+</script>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,122 @@
+{% extends "shared/base.html" %}
+{% block title %}Submissions - {{ assignment.title }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="container-xl">
+    <h1>📁 {{ assignment.title }}</h1>
+    <div class="text-white-50 small mt-1">
+      {{ submissions|length }} Submissions · Max Marks: {{ assignment.max_marks }}
+    </div>
+  </div>
+</div>
+<div class="container-xl py-4">
+  <div class="card">
+    <div class="card-body p-4">
+      {% if submissions %}
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Submitted</th>
+              <th>File</th>
+              <th>Notes</th>
+              <th>Marks</th>
+              <th>Feedback</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for sub in submissions %}
+            <tr>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <div class="avatar-sm">{{ sub.student.full_name[0].upper() }}</div>
+                  <div class="fw-semibold small">{{ sub.student.full_name }}</div>
+                </div>
+              </td>
+              <td class="small text-muted">{{ sub.submitted_at.strftime('%d %b %Y') }}</td>
+              <td>
+                {% if sub.file_url %}
+                <a href="{{ url_for('static', filename='uploads/pdfs/'+sub.file_url) }}"
+                   class="btn btn-sm btn-outline-secondary" target="_blank">
+                  <i class="bi bi-download"></i>
+                </a>
+                {% else %}
+                <span class="text-muted small">No file</span>
+                {% endif %}
+              </td>
+              <td class="small">{{ sub.notes[:50] if sub.notes else '–' }}</td>
+              <td>
+                {% if sub.is_graded %}
+                <span class="badge bg-success">{{ sub.marks_obtained }}/{{ assignment.max_marks }}</span>
+                {% else %}
+                <span class="badge bg-warning text-dark">Pending</span>
+                {% endif %}
+              </td>
+              <td class="small text-muted">{{ sub.feedback[:40] if sub.feedback else '–' }}</td>
+              <td>
+                <button class="btn btn-sm btn-primary"
+                        onclick="openGradeModal({{ sub.id }}, '{{ sub.student.full_name }}', {{ sub.marks_obtained or 0 }}, '{{ sub.feedback or '' }}')">
+                  Grade
+                </button>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <h4>No Submissions Yet</h4>
+        <p class="text-muted">Students haven't submitted this assignment yet.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Grade Modal -->
+<div class="modal fade" id="gradeModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content p-4">
+      <h5 class="fw-bold mb-3">Grade Submission</h5>
+      <div id="grade-student-name" class="text-muted small mb-3"></div>
+      <form method="POST" id="grade-form">
+        <div class="mb-3">
+          <label class="form-label">
+            Marks (out of {{ assignment.max_marks }})
+          </label>
+          <input type="number" name="marks" id="grade-marks"
+                 class="form-control" min="0" max="{{ assignment.max_marks }}" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Feedback</label>
+          <textarea name="feedback" id="grade-feedback"
+                    class="form-control" rows="3"
+                    placeholder="Write feedback for the student..."></textarea>
+        </div>
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-primary flex-grow-1">Save Grade</button>
+          <button type="button" class="btn btn-outline-secondary"
+                  data-bs-dismiss="modal">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function openGradeModal(subId, studentName, marks, feedback) {
+  document.getElementById('grade-student-name').textContent = 'Student: ' + studentName;
+  document.getElementById('grade-marks').value = marks;
+  document.getElementById('grade-feedback').value = feedback;
+  document.getElementById('grade-form').action = '/teacher/submission/' + subId + '/grade';
+  new bootstrap.Modal(document.getElementById('gradeModal')).show();
+}
+</script>
+{% endblock %}

@@ -1,0 +1,190 @@
+{% extends "shared/base.html" %}
+{% block title %}{{ lesson.title }} - EduFlow{% endblock %}
+
+{% block content %}
+
+<div class="d-flex" style="min-height:calc(100vh - 64px);">
+
+  <!-- Lesson Sidebar -->
+  <div class="lesson-sidebar"
+       style="width:300px;flex-shrink:0;background:#f8fafc;border-right:1px solid #e2e8f0;
+              overflow-y:auto;max-height:calc(100vh - 64px);position:sticky;top:64px;">
+    <div class="p-3 border-bottom bg-white">
+      <a href="{{ url_for('student.course_view', course_id=course.id) }}"
+         class="btn btn-sm btn-outline-secondary mb-3 w-100">
+        ← Back to Course
+      </a>
+      <div class="fw-bold small text-truncate">{{ course.title }}</div>
+      <div class="text-muted" style="font-size:.75rem;">{{ all_lessons|length }} lessons</div>
+    </div>
+
+    {% for l in all_lessons %}
+    <a href="{{ url_for('student.lesson_view', lesson_id=l.id) }}"
+       class="d-flex align-items-center gap-2 p-3 border-bottom text-decoration-none
+              {{ 'lesson-active' if l.id == lesson.id }}"
+       style="color:inherit;
+              {{ 'background:#eff6ff;border-left:3px solid #2563eb;' if l.id == lesson.id }}">
+      <div style="width:28px;height:28px;border-radius:50%;
+                  background:{{ '#2563eb' if l.id == lesson.id else '#e2e8f0' }};
+                  display:flex;align-items:center;justify-content:center;
+                  font-size:.75rem;font-weight:700;
+                  color:{{ '#fff' if l.id == lesson.id else '#64748b' }};
+                  flex-shrink:0;">
+        {{ loop.index }}
+      </div>
+      <div class="flex-grow-1 min-width-0">
+        <div class="small fw-{{ 'bold' if l.id == lesson.id else 'normal' }} text-truncate">
+          {{ l.title }}
+        </div>
+        {% if l.duration %}
+        <div class="text-muted" style="font-size:.7rem;">{{ l.duration }} min</div>
+        {% endif %}
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+
+  <!-- Lesson Content -->
+  <div class="flex-grow-1 overflow-auto" style="padding:2rem;">
+    <div style="max-width:860px;margin:0 auto;">
+
+      <!-- Lesson Header -->
+      <div class="mb-4">
+        <h2 class="fw-bold mb-2">{{ lesson.title }}</h2>
+        {% if lesson.description %}
+        <p class="text-muted">{{ lesson.description }}</p>
+        {% endif %}
+        <div class="d-flex align-items-center gap-3 text-muted small">
+          {% if lesson.duration %}
+          <span><i class="bi bi-clock me-1"></i>{{ lesson.duration }} minutes</span>
+          {% endif %}
+          {% if lesson.video_url %}
+          <span><i class="bi bi-camera-video me-1"></i>Video Lesson</span>
+          {% endif %}
+          {% if lesson.pdf_url %}
+          <span><i class="bi bi-file-pdf me-1"></i>PDF Available</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Video Player -->
+      {% if lesson.video_url %}
+      <div class="card mb-4 overflow-hidden">
+        <div style="background:#000;position:relative;padding-top:56.25%;">
+          <video controls
+                 style="position:absolute;top:0;left:0;width:100%;height:100%;"
+                 preload="metadata">
+            <source src="{{ url_for('static', filename='uploads/videos/'+lesson.video_url) }}"
+                    type="video/mp4">
+            Your browser does not support video playback.
+          </video>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Lesson Text Content -->
+      {% if lesson.content %}
+      <div class="card mb-4">
+        <div class="card-body p-4">
+          <h5 class="fw-bold mb-3">📖 Lesson Content</h5>
+          <div class="lesson-content lh-lg" style="line-height:1.8;">
+            {{ lesson.content | safe }}
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- PDF Download -->
+      {% if lesson.pdf_url %}
+      <div class="card mb-4">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-center gap-3">
+            <div style="width:48px;height:48px;background:#fee2e2;border-radius:.75rem;
+                        display:flex;align-items:center;justify-content:center;font-size:1.5rem;">
+              📄
+            </div>
+            <div class="flex-grow-1">
+              <div class="fw-semibold">Study Material</div>
+              <div class="text-muted small">PDF Document</div>
+            </div>
+            <a href="{{ url_for('static', filename='uploads/pdfs/'+lesson.pdf_url) }}"
+               class="btn btn-outline-danger btn-sm" target="_blank" download>
+              <i class="bi bi-download me-1"></i>Download PDF
+            </a>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Mark Complete Button -->
+      <div class="card">
+        <div class="card-body p-4 d-flex align-items-center justify-content-between">
+          <div>
+            {% if is_completed %}
+            <div class="text-success fw-semibold">
+              <i class="bi bi-check-circle-fill me-2"></i>
+              You've completed this lesson!
+            </div>
+            {% else %}
+            <div class="fw-semibold">Finished this lesson?</div>
+            <div class="text-muted small">Mark it complete to track your progress.</div>
+            {% endif %}
+          </div>
+
+          <div class="d-flex gap-2 align-items-center">
+            <!-- Previous lesson -->
+            {% set lesson_ids = all_lessons | map(attribute='id') | list %}
+            {% set curr_idx = lesson_ids.index(lesson.id) %}
+            {% if curr_idx > 0 %}
+            <a href="{{ url_for('student.lesson_view', lesson_id=lesson_ids[curr_idx-1]) }}"
+               class="btn btn-outline-secondary btn-sm">
+              ← Prev
+            </a>
+            {% endif %}
+
+            {% if not is_completed %}
+            <button id="complete-btn"
+                    onclick="markLessonComplete({{ lesson.id }})"
+                    class="btn btn-primary btn-sm">
+              <i class="bi bi-check2 me-1"></i>Mark Complete
+            </button>
+            {% else %}
+            <button class="btn btn-success btn-sm" disabled>
+              ✅ Completed
+            </button>
+            {% endif %}
+
+            <!-- Next lesson -->
+            {% if curr_idx < lesson_ids|length - 1 %}
+            <a href="{{ url_for('student.lesson_view', lesson_id=lesson_ids[curr_idx+1]) }}"
+               class="btn btn-primary btn-sm">
+              Next →
+            </a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Congratulations Modal -->
+<div class="modal fade" id="congratsModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content text-center p-4">
+      <div style="font-size:4rem;">🎉</div>
+      <h4 class="fw-bold mt-3">Course Completed!</h4>
+      <p class="text-muted">
+        Congratulations! You've finished the entire course.
+        Your certificate is ready!
+      </p>
+      <a href="{{ url_for('student.certificates') }}"
+         class="btn btn-warning fw-bold px-5 mt-2">
+        View My Certificate
+      </a>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

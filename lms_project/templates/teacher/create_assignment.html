@@ -1,0 +1,37 @@
+{% extends "shared/base.html" %}
+{% block title %}Create Assignment{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="container-xl"><h1>📁 Create Assignment</h1></div>
+</div>
+<div class="container-xl py-4" style="max-width:700px;">
+  <div class="card">
+    <div class="card-body p-5">
+      <form method="POST">
+        <div class="mb-3">
+          <label class="form-label">Title *</label>
+          <input type="text" name="title" class="form-control" required
+                 placeholder="e.g. Build a Calculator App">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Description / Instructions *</label>
+          <textarea name="description" class="form-control" rows="5" required
+                    placeholder="Describe what students need to do..."></textarea>
+        </div>
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <label class="form-label">Due Date</label>
+            <input type="datetime-local" name="due_date" class="form-control">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Maximum Marks</label>
+            <input type="number" name="max_marks" class="form-control"
+                   value="100" min="1">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary w-100">Create Assignment</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

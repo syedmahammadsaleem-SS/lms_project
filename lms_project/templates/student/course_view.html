@@ -1,0 +1,202 @@
+{% extends "shared/base.html" %}
+{% block title %}{{ course.title }} - EduFlow{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div class="container-xl">
+    <div class="d-flex justify-content-between align-items-start">
+      <div>
+        <h1>{{ course.title }}</h1>
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a href="{{ url_for('student.dashboard') }}">Dashboard</a></li>
+            <li class="breadcrumb-item active">{{ course.title }}</li>
+          </ol>
+        </nav>
+      </div>
+      {% if enrollment %}
+      <div class="text-end">
+        <div class="text-white-50 small mb-1">Your Progress</div>
+        <div class="fw-bold text-white fs-4" id="progress-label">
+          {{ enrollment.progress_percent }}%
+        </div>
+        <div class="progress mt-1" style="width:150px;height:6px;">
+          <div class="progress-bar" id="progress-bar"
+               style="width:{{ enrollment.progress_percent }}%;"></div>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="container-xl py-4">
+  <div class="row g-4">
+
+    <!-- Lessons Sidebar -->
+    <div class="col-lg-4 col-xl-3">
+
+      <!-- Lessons -->
+      <div class="card mb-3">
+        <div class="card-body p-0">
+          <div class="p-3 border-bottom">
+            <h6 class="fw-bold mb-0">📋 Course Content</h6>
+          </div>
+          {% if lessons %}
+            {% for lesson in lessons %}
+            <a href="{{ url_for('student.lesson_view', lesson_id=lesson.id) }}"
+               class="d-flex align-items-center gap-3 p-3 border-bottom text-decoration-none
+                      {{ 'bg-success bg-opacity-10' if lesson_status[lesson.id] }}"
+               style="color:inherit;">
+              <div class="lesson-icon {{ 'video' if lesson.video_url else ('pdf' if lesson.pdf_url else 'text') }}"
+                   style="width:32px;height:32px;font-size:.9rem;">
+                {{ '🎬' if lesson.video_url else ('📄' if lesson.pdf_url else '📖') }}
+              </div>
+              <div class="flex-grow-1">
+                <div class="small fw-semibold">{{ lesson.title }}</div>
+                {% if lesson.duration %}
+                <div class="text-muted" style="font-size:.72rem;">{{ lesson.duration }} min</div>
+                {% endif %}
+              </div>
+              {% if lesson_status[lesson.id] %}
+              <i class="bi bi-check-circle-fill text-success"></i>
+              {% else %}
+              <i class="bi bi-circle text-muted"></i>
+              {% endif %}
+            </a>
+            {% endfor %}
+          {% else %}
+          <div class="p-3 text-muted small">No lessons yet.</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Quizzes -->
+      {% if quizzes %}
+      <div class="card mb-3">
+        <div class="card-body p-0">
+          <div class="p-3 border-bottom">
+            <h6 class="fw-bold mb-0">📝 Quizzes</h6>
+          </div>
+          {% for quiz in quizzes %}
+          <div class="p-3 border-bottom">
+            <div class="fw-semibold small mb-1">{{ quiz.title }}</div>
+            <div class="text-muted" style="font-size:.75rem;">
+              {{ quiz.questions|length }} questions · {{ quiz.time_limit }} min
+            </div>
+            <a href="{{ url_for('student.take_quiz', quiz_id=quiz.id) }}"
+               class="btn btn-sm btn-outline-primary mt-2 w-100">
+              Take Quiz
+            </a>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Assignments -->
+      {% if assignments %}
+      <div class="card">
+        <div class="card-body p-0">
+          <div class="p-3 border-bottom">
+            <h6 class="fw-bold mb-0">📁 Assignments</h6>
+          </div>
+          {% for asgn in assignments %}
+          <div class="p-3 border-bottom">
+            <div class="fw-semibold small mb-1">{{ asgn.title }}</div>
+            {% if asgn.due_date %}
+            <div class="text-muted" style="font-size:.75rem;">
+              Due: {{ asgn.due_date.strftime('%d %b, %Y') }}
+            </div>
+            {% endif %}
+            {% if asgn.id in submitted_assignments %}
+            <div class="badge bg-success mt-2 w-100 text-center">✅ Submitted</div>
+            {% else %}
+            <a href="{{ url_for('student.submit_assignment', assignment_id=asgn.id) }}"
+               class="btn btn-sm btn-outline-warning mt-2 w-100">
+              Submit
+            </a>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="col-lg-8 col-xl-9">
+      {% if lessons %}
+      <!-- Show first lesson or a welcome card -->
+      <div class="card mb-4">
+        <div class="card-body p-5 text-center">
+          <div class="fs-1 mb-3">🎓</div>
+          <h4 class="fw-bold mb-2">Ready to Learn?</h4>
+          <p class="text-muted mb-4">
+            This course has {{ lessons|length }} lesson(s).
+            Click on any lesson from the sidebar to start learning!
+          </p>
+          <a href="{{ url_for('student.lesson_view', lesson_id=lessons[0].id) }}"
+             class="btn btn-primary btn-lg px-5">
+            <i class="bi bi-play-fill me-2"></i>
+            Start First Lesson
+          </a>
+        </div>
+      </div>
+
+      <!-- Course progress overview -->
+      <div class="card">
+        <div class="card-body p-4">
+          <h5 class="fw-bold mb-3">Your Progress</h5>
+          <div class="row g-3">
+            <div class="col-sm-4 text-center">
+              <div class="stat-number fs-2 fw-bold text-primary">
+                {{ lesson_status.values()|selectattr('__bool__')|list|length }}
+              </div>
+              <div class="text-muted small">Lessons Completed</div>
+            </div>
+            <div class="col-sm-4 text-center">
+              <div class="stat-number fs-2 fw-bold text-warning">
+                {{ lessons|length }}
+              </div>
+              <div class="text-muted small">Total Lessons</div>
+            </div>
+            <div class="col-sm-4 text-center">
+              <div class="stat-number fs-2 fw-bold text-success">
+                {% if enrollment %}{{ enrollment.progress_percent }}%{% else %}0%{% endif %}
+              </div>
+              <div class="text-muted small">Complete</div>
+            </div>
+          </div>
+
+          <div class="progress mt-3" style="height:12px;">
+            <div class="progress-bar"
+                 style="width:{% if enrollment %}{{ enrollment.progress_percent }}{% else %}0{% endif %}%;">
+            </div>
+          </div>
+
+          {% if enrollment and enrollment.is_completed %}
+          <div class="alert alert-success mt-3 mb-0">
+            🏆 <strong>Congratulations!</strong> You've completed this course!
+            <a href="{{ url_for('student.certificates') }}" class="alert-link ms-2">
+              View Certificate →
+            </a>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      {% else %}
+      <div class="card">
+        <div class="card-body empty-state">
+          <div class="empty-icon">📭</div>
+          <h4>No Lessons Yet</h4>
+          <p>The teacher hasn't added lessons yet. Check back soon!</p>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

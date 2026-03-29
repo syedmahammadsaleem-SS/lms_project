@@ -1,0 +1,185 @@
+{% extends "shared/base.html" %}
+{% block title %}Admin Dashboard - EduFlow{% endblock %}
+
+{% block content %}
+<div class="d-flex">
+  <!-- Admin Sidebar -->
+  <div class="dashboard-sidebar">
+    <div class="text-white-50 small mb-3 px-2 fw-bold">ADMIN PANEL</div>
+    <a class="sidebar-link active" href="{{ url_for('admin.dashboard') }}">
+      <i class="bi bi-speedometer2"></i> Dashboard
+    </a>
+    <a class="sidebar-link" href="{{ url_for('admin.users') }}">
+      <i class="bi bi-people"></i> Manage Users
+    </a>
+    <a class="sidebar-link" href="{{ url_for('admin.courses') }}">
+      <i class="bi bi-book"></i> Manage Courses
+    </a>
+    <a class="sidebar-link" href="{{ url_for('admin.categories') }}">
+      <i class="bi bi-tags"></i> Categories
+    </a>
+    <a class="sidebar-link" href="{{ url_for('admin.announce') }}">
+      <i class="bi bi-megaphone"></i> Announcements
+    </a>
+    <a class="sidebar-link" href="{{ url_for('admin.reports') }}">
+      <i class="bi bi-bar-chart"></i> Reports
+    </a>
+    <div class="sidebar-section">ACCOUNT</div>
+    <a class="sidebar-link" href="{{ url_for('admin.create_user') }}">
+      <i class="bi bi-person-plus"></i> Add User
+    </a>
+    <a class="sidebar-link" href="{{ url_for('auth.logout') }}">
+      <i class="bi bi-box-arrow-right"></i> Logout
+    </a>
+  </div>
+
+  <!-- Main Content -->
+  <div class="dashboard-content flex-grow-1">
+
+    <div class="mb-4">
+      <h2 class="fw-bold mb-1">Admin Dashboard</h2>
+      <p class="text-muted mb-0">System overview and management controls</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="row g-3 mb-5">
+      {% for icon, num, label, color in [
+        ('👥', total_users, 'Total Users', 'stat-blue'),
+        ('👨‍🎓', total_students, 'Students', 'stat-green'),
+        ('👨‍🏫', total_teachers, 'Teachers', 'stat-purple'),
+        ('📚', total_courses, 'Courses', 'stat-amber')
+      ] %}
+      <div class="col-sm-6 col-lg-3">
+        <div class="stat-card {{ color }}">
+          <div class="stat-icon fs-2">{{ icon }}</div>
+          <div class="stat-number">{{ num }}</div>
+          <div class="stat-label">{{ label }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="row g-3 mb-5">
+      {% for icon, num, label, color in [
+        ('✅', published_courses, 'Published Courses', 'stat-green'),
+        ('📋', total_enrollments, 'Total Enrollments', 'stat-blue')
+      ] %}
+      <div class="col-sm-6 col-lg-3">
+        <div class="stat-card {{ color }}">
+          <div class="stat-icon fs-2">{{ icon }}</div>
+          <div class="stat-number">{{ num }}</div>
+          <div class="stat-label">{{ label }}</div>
+        </div>
+      </div>
+      {% endfor %}
+
+      <!-- Quick Actions -->
+      <div class="col-lg-6">
+        <div class="card h-100">
+          <div class="card-body p-4">
+            <h6 class="fw-bold mb-3">Quick Actions</h6>
+            <div class="d-flex flex-wrap gap-2">
+              <a href="{{ url_for('admin.create_user') }}" class="btn btn-sm btn-primary">
+                <i class="bi bi-person-plus me-1"></i>Add User
+              </a>
+              <a href="{{ url_for('admin.categories') }}" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-tags me-1"></i>Add Category
+              </a>
+              <a href="{{ url_for('admin.announce') }}" class="btn btn-sm btn-outline-warning">
+                <i class="bi bi-megaphone me-1"></i>Announce
+              </a>
+              <a href="{{ url_for('admin.reports') }}" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-bar-chart me-1"></i>View Reports
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <!-- Recent Users -->
+      <div class="col-lg-7">
+        <div class="card">
+          <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h5 class="fw-bold mb-0">Recent Users</h5>
+              <a href="{{ url_for('admin.users') }}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead>
+                  <tr>
+                    <th>User</th>
+                    <th>Role</th>
+                    <th>Joined</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for user in recent_users %}
+                  <tr>
+                    <td>
+                      <div class="d-flex align-items-center gap-2">
+                        <div class="avatar-sm">{{ user.full_name[0].upper() }}</div>
+                        <div>
+                          <div class="fw-semibold small">{{ user.full_name }}</div>
+                          <div class="text-muted" style="font-size:.72rem;">{{ user.email }}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <span class="badge role-badge-{{ user.role }}">{{ user.role.title() }}</span>
+                    </td>
+                    <td class="small text-muted">{{ user.created_at.strftime('%d %b') }}</td>
+                    <td>
+                      {% if user.is_active %}
+                      <span class="badge bg-success">Active</span>
+                      {% else %}
+                      <span class="badge bg-danger">Suspended</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Courses -->
+      <div class="col-lg-5">
+        <div class="card">
+          <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h5 class="fw-bold mb-0">Recent Courses</h5>
+              <a href="{{ url_for('admin.courses') }}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            {% for course in recent_courses %}
+            <div class="d-flex align-items-center gap-3 mb-3 pb-3 border-bottom">
+              <div style="width:40px;height:40px;border-radius:.6rem;
+                          background:linear-gradient(135deg,#2563eb,#7c3aed);
+                          display:flex;align-items:center;justify-content:center;font-size:1.1rem;">
+                📚
+              </div>
+              <div class="flex-grow-1 min-width-0">
+                <div class="small fw-semibold text-truncate">{{ course.title }}</div>
+                <div class="text-muted" style="font-size:.72rem;">
+                  By {{ course.teacher.full_name }} · {{ course.student_count }} students
+                </div>
+              </div>
+              {% if course.is_published %}
+              <span class="badge bg-success flex-shrink-0">Live</span>
+              {% else %}
+              <span class="badge bg-secondary flex-shrink-0">Draft</span>
+              {% endif %}
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

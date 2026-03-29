@@ -1,0 +1,71 @@
+{% extends "shared/base.html" %}
+{% block title %}Submit Assignment - EduFlow{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="container-xl">
+    <h1>📁 {{ assignment.title }}</h1>
+    <div class="text-white-50 small mt-1">
+      Max Marks: {{ assignment.max_marks }}
+      {% if assignment.due_date %}
+        · Due: {{ assignment.due_date.strftime('%d %b %Y %I:%M %p') }}
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="container-xl py-4" style="max-width:700px;">
+
+  <!-- Assignment Details -->
+  <div class="card mb-4">
+    <div class="card-body p-4">
+      <h5 class="fw-bold mb-3">📋 Assignment Instructions</h5>
+      <div class="text-muted lh-lg">{{ assignment.description }}</div>
+    </div>
+  </div>
+
+  <!-- Previous submission -->
+  {% if existing %}
+  <div class="alert alert-info mb-4">
+    <div class="fw-semibold mb-1">✅ You have already submitted this assignment.</div>
+    <div class="small">
+      Submitted: {{ existing.submitted_at.strftime('%d %b %Y at %I:%M %p') }}
+      {% if existing.is_graded %}
+        · Marks: {{ existing.marks_obtained }}/{{ assignment.max_marks }}
+      {% else %}
+        · Status: Awaiting grading
+      {% endif %}
+    </div>
+    <div class="mt-2 small text-muted">You can resubmit to update your submission.</div>
+  </div>
+  {% endif %}
+
+  <!-- Submit Form -->
+  <div class="card">
+    <div class="card-body p-5">
+      <h5 class="fw-bold mb-4">
+        {{ 'Resubmit Assignment' if existing else 'Submit Assignment' }}
+      </h5>
+      <form method="POST" enctype="multipart/form-data">
+        <div class="mb-4">
+          <label class="form-label">Upload File (PDF, ZIP, etc.)</label>
+          <input type="file" name="file" class="form-control" accept=".pdf,.zip,.doc,.docx,.txt">
+          <div class="form-text">Supported: PDF, ZIP, DOC, DOCX, TXT</div>
+        </div>
+        <div class="mb-4">
+          <label class="form-label">Notes / Comments</label>
+          <textarea name="notes" class="form-control" rows="4"
+                    placeholder="Add any notes or comments about your submission...">{{ existing.notes if existing else '' }}</textarea>
+        </div>
+        <div class="d-flex gap-3">
+          <button type="submit" class="btn btn-primary px-5">
+            <i class="bi bi-upload me-2"></i>
+            {{ 'Resubmit' if existing else 'Submit Assignment' }}
+          </button>
+          <a href="{{ url_for('student.course_view', course_id=assignment.course_id) }}"
+             class="btn btn-outline-secondary px-4">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

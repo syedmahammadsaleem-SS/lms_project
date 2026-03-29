@@ -1,0 +1,44 @@
+{# Reusable course card - use as: {% from 'shared/course_card.html' import course_card %}
+   then: {{ course_card(course) }} #}
+{% macro course_card(course) %}
+<div class="course-card">
+  <a href="{{ url_for('main.course_detail', course_id=course.id) }}">
+    {% if course.thumbnail and course.thumbnail != 'default_course.png' %}
+    <img src="{{ url_for('static', filename='uploads/images/' + course.thumbnail) }}"
+         alt="{{ course.title }}" class="course-thumbnail">
+    {% else %}
+    <div class="course-thumbnail-placeholder">
+      {% if course.category %}{{ course.category.icon }}{% else %}📚{% endif %}
+    </div>
+    {% endif %}
+  </a>
+  <div class="card-body">
+    <div class="d-flex align-items-center gap-2 mb-2">
+      {% if course.category %}
+      <span class="text-muted small">{{ course.category.icon }} {{ course.category.name }}</span>
+      {% endif %}
+      <span class="level-badge level-{{ course.level.lower() }} ms-auto">{{ course.level }}</span>
+    </div>
+    <a href="{{ url_for('main.course_detail', course_id=course.id) }}" class="text-decoration-none">
+      <div class="card-title">{{ course.title }}</div>
+    </a>
+    <div class="d-flex align-items-center gap-2 mb-3">
+      <div class="avatar-sm" style="width:24px;height:24px;font-size:.7rem;">
+        {{ course.teacher.full_name[0].upper() }}
+      </div>
+      <span class="small text-muted">{{ course.teacher.full_name }}</span>
+    </div>
+    <div class="d-flex align-items-center gap-2 mb-3">
+      <div class="stars">{% for i in range(1,6) %}{% if i <= course.avg_rating %}★{% else %}☆{% endif %}{% endfor %}</div>
+      <span class="rating-text">{{ course.avg_rating }} ({{ course.reviews|length }})</span>
+    </div>
+    <div class="d-flex align-items-center justify-content-between mt-auto pt-2 border-top">
+      <div class="text-muted small">
+        <i class="bi bi-play-circle me-1"></i>{{ course.lesson_count }} lessons
+        &nbsp;<i class="bi bi-people me-1"></i>{{ course.student_count }}
+      </div>
+      <a href="{{ url_for('main.course_detail', course_id=course.id) }}" class="btn btn-primary btn-sm">View →</a>
+    </div>
+  </div>
+</div>
+{% endmacro %}

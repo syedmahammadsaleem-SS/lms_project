@@ -1,0 +1,62 @@
+{% extends "shared/base.html" %}
+{% block title %}My Certificates - EduFlow{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div class="container-xl">
+    <h1>🏆 My Certificates</h1>
+    <p class="text-white-50 mb-0 small">
+      Certificates earned upon completing courses
+    </p>
+  </div>
+</div>
+
+<div class="container-xl py-5">
+  {% if certificates %}
+  <div class="row g-4">
+    {% for cert in certificates %}
+    <div class="col-md-6 col-lg-4">
+      <div class="certificate-card">
+        <div class="text-center mb-3">
+          <div style="font-size:3rem;">🏅</div>
+          <div class="badge bg-warning text-dark mb-2">Certificate of Completion</div>
+        </div>
+
+        <div class="text-center mb-3">
+          <div class="text-muted small mb-1">This certifies that</div>
+          <div class="fw-bold fs-5">{{ current_user.full_name }}</div>
+          <div class="text-muted small my-1">has successfully completed</div>
+          <div class="fw-bold">{{ cert.course.title }}</div>
+        </div>
+
+        <div class="text-center">
+          <div class="text-muted small mb-1">
+            Issued: {{ cert.issued_at.strftime('%B %d, %Y') }}
+          </div>
+          <div class="badge bg-secondary mb-3">
+            Code: {{ cert.cert_code }}
+          </div>
+        </div>
+
+        <div class="text-center">
+          <div class="small text-muted fw-semibold">
+            🎓 EduFlow LMS
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">🏆</div>
+    <h4>No Certificates Yet</h4>
+    <p>Complete a course to earn your first certificate!</p>
+    <a href="{{ url_for('main.courses') }}" class="btn btn-primary mt-3">
+      Browse Courses
+    </a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

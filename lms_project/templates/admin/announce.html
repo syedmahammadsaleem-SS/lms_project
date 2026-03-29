@@ -1,0 +1,48 @@
+{% extends "shared/base.html" %}
+{% block title %}Announcements - Admin{% endblock %}
+{% block content %}
+<div class="d-flex">
+  <div class="dashboard-sidebar">
+    <div class="text-white-50 small mb-3 px-2 fw-bold">ADMIN PANEL</div>
+    <a class="sidebar-link" href="{{ url_for('admin.dashboard') }}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+    <a class="sidebar-link" href="{{ url_for('admin.users') }}"><i class="bi bi-people"></i> Manage Users</a>
+    <a class="sidebar-link" href="{{ url_for('admin.courses') }}"><i class="bi bi-book"></i> Manage Courses</a>
+    <a class="sidebar-link" href="{{ url_for('admin.categories') }}"><i class="bi bi-tags"></i> Categories</a>
+    <a class="sidebar-link active" href="{{ url_for('admin.announce') }}"><i class="bi bi-megaphone"></i> Announcements</a>
+    <a class="sidebar-link" href="{{ url_for('admin.reports') }}"><i class="bi bi-bar-chart"></i> Reports</a>
+    <div class="sidebar-section">ACCOUNT</div>
+    <a class="sidebar-link" href="{{ url_for('auth.logout') }}"><i class="bi bi-box-arrow-right"></i> Logout</a>
+  </div>
+
+  <div class="dashboard-content flex-grow-1">
+    <h2 class="fw-bold mb-4">📢 Send Announcement</h2>
+    <div class="card" style="max-width:700px;">
+      <div class="card-body p-5">
+        <form method="POST" action="{{ url_for('admin.announce') }}">
+          <div class="mb-3">
+            <label class="form-label">Send To</label>
+            <select name="target" class="form-select">
+              <option value="all">All Users (Students + Teachers)</option>
+              <option value="student">Students Only</option>
+              <option value="teacher">Teachers Only</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Announcement Title *</label>
+            <input type="text" name="title" class="form-control" required
+                   placeholder="e.g. System Maintenance on Saturday">
+          </div>
+          <div class="mb-4">
+            <label class="form-label">Message *</label>
+            <textarea name="message" class="form-control" rows="5" required
+                      placeholder="Write your announcement message here..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-warning fw-bold px-5">
+            <i class="bi bi-megaphone me-2"></i>Send Announcement
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,119 @@
+{% extends "shared/base.html" %}
+{% block title %}Quiz Result - EduFlow{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div class="container-xl">
+    <h1>📊 Quiz Results</h1>
+    <div class="text-white-50 small mt-1">{{ quiz.title }}</div>
+  </div>
+</div>
+
+<div class="container-xl py-4" style="max-width:800px;">
+
+  <!-- Score Card -->
+  <div class="card mb-5 overflow-hidden">
+    <div style="background:linear-gradient(135deg,{{ '#10b981' if attempt.is_passed else '#ef4444' }},
+                {{ '#059669' if attempt.is_passed else '#dc2626' }});padding:2.5rem;text-align:center;color:white;">
+      <div style="font-size:4rem;">{{ '🏆' if attempt.is_passed else '📋' }}</div>
+      <div style="font-size:3.5rem;font-weight:800;font-family:'Plus Jakarta Sans',sans-serif;margin:.5rem 0;">
+        {{ attempt.percentage }}%
+      </div>
+      <div class="fs-5 fw-semibold">{{ 'Passed! 🎉' if attempt.is_passed else 'Not Passed' }}</div>
+      <div class="mt-2 opacity-75 small">
+        Score: {{ attempt.score|int }} / {{ attempt.total_marks }} marks
+        &nbsp;·&nbsp;
+        Pass mark: {{ quiz.pass_score }}%
+      </div>
+    </div>
+
+    <div class="card-body p-4">
+      <div class="row g-4 text-center">
+        {% for icon, label, val, color in [
+          ('✅', 'Correct', (attempt.score|int), 'text-success'),
+          ('❌', 'Wrong', (attempt.total_marks - attempt.score)|int, 'text-danger'),
+          ('⏱️', 'Time Limit', (quiz.time_limit|string + ' min'), 'text-info'),
+          ('🎯', 'Pass Score', (quiz.pass_score|string + '%'), 'text-warning')
+        ] %}
+        <div class="col-6 col-md-3">
+          <div class="fs-2">{{ icon }}</div>
+          <div class="fw-bold fs-4 {{ color }}">{{ val }}</div>
+          <div class="text-muted small">{{ label }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Detailed Answers -->
+  <h5 class="fw-bold mb-3">Answer Review</h5>
+
+  {% for question in questions %}
+  {% set chosen = answers.get(question.id|string, '') %}
+  {% set is_correct = chosen == question.correct_option %}
+
+  <div class="quiz-question mb-3 {{ 'border-success' if is_correct else 'border-danger' }}"
+       style="border-left:4px solid {{ '#10b981' if is_correct else '#ef4444' }};">
+
+    <div class="d-flex gap-3 mb-3">
+      <div style="background:{{ '#10b981' if is_correct else '#ef4444' }};
+                  color:white;width:32px;height:32px;border-radius:50%;
+                  display:flex;align-items:center;justify-content:center;
+                  font-weight:700;font-size:.85rem;flex-shrink:0;">
+        {{ loop.index }}
+      </div>
+      <div>
+        <div class="fw-semibold">{{ question.question_text }}</div>
+        <div class="small {{ 'text-success' if is_correct else 'text-danger' }} mt-1">
+          {{ '✅ Correct' if is_correct else '❌ Incorrect' }}
+          · {{ question.marks }} mark{{ 's' if question.marks != 1 }}
+        </div>
+      </div>
+    </div>
+
+    {% for opt, label in [('A', question.option_a), ('B', question.option_b),
+                           ('C', question.option_c), ('D', question.option_d)] %}
+    <div class="quiz-option mb-2
+                {{ 'correct' if opt == question.correct_option }}
+                {{ 'incorrect' if opt == chosen and not is_correct }}"
+         style="pointer-events:none;">
+      <div style="width:28px;height:28px;border-radius:50%;
+                  background:{{ '#d1fae5' if opt == question.correct_option else ('#fee2e2' if opt == chosen and not is_correct else '#f1f5f9') }};
+                  display:flex;align-items:center;justify-content:center;
+                  font-weight:700;font-size:.8rem;flex-shrink:0;">
+        {{ opt }}
+      </div>
+      <div>
+        {{ label }}
+        {% if opt == question.correct_option %}
+        <span class="text-success fw-semibold ms-2">✓ Correct Answer</span>
+        {% endif %}
+        {% if opt == chosen and not is_correct %}
+        <span class="text-danger fw-semibold ms-2">✗ Your Answer</span>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+
+    {% if question.explanation %}
+    <div class="mt-3 p-3 bg-light rounded-3 small">
+      <strong>💡 Explanation:</strong> {{ question.explanation }}
+    </div>
+    {% endif %}
+  </div>
+  {% endfor %}
+
+  <!-- Action Buttons -->
+  <div class="d-flex gap-3 mt-4 justify-content-center">
+    <a href="{{ url_for('student.take_quiz', quiz_id=quiz.id) }}"
+       class="btn btn-outline-primary px-4">
+      <i class="bi bi-arrow-repeat me-2"></i>Retake Quiz
+    </a>
+    <a href="{{ url_for('student.course_view', course_id=quiz.course_id) }}"
+       class="btn btn-primary px-4">
+      <i class="bi bi-arrow-left me-2"></i>Back to Course
+    </a>
+  </div>
+</div>
+{% endblock %}

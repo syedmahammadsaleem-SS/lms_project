@@ -1,0 +1,211 @@
+{% extends "shared/base.html" %}
+{% block title %}Manage: {{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container-xl">
+    <div class="d-flex justify-content-between align-items-start">
+      <div>
+        <h1>{{ course.title }}</h1>
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a href="{{ url_for('teacher.dashboard') }}">Dashboard</a></li>
+            <li class="breadcrumb-item active">Manage Course</li>
+          </ol>
+        </nav>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('teacher.edit_course', course_id=course.id) }}"
+           class="btn btn-outline-light btn-sm">Edit Details</a>
+        <a href="{{ url_for('main.course_detail', course_id=course.id) }}"
+           class="btn btn-outline-light btn-sm" target="_blank">
+          Preview
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container-xl py-4">
+
+  <!-- Stats Row -->
+  <div class="row g-3 mb-4">
+    {% for icon, val, label, color in [
+      ('👥', enrollments|length, 'Students', 'stat-blue'),
+      ('📖', lessons|length, 'Lessons', 'stat-green'),
+      ('📝', quizzes|length, 'Quizzes', 'stat-purple'),
+      ('📁', assignments|length, 'Assignments', 'stat-amber')
+    ] %}
+    <div class="col-sm-6 col-lg-3">
+      <div class="stat-card {{ color }}">
+        <div class="stat-icon fs-2">{{ icon }}</div>
+        <div class="stat-number">{{ val }}</div>
+        <div class="stat-label">{{ label }}</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Status Banner -->
+  <div class="alert {{ 'alert-success' if course.is_published else 'alert-warning' }} d-flex justify-content-between align-items-center mb-4">
+    <div>
+      {% if course.is_published %}
+      ✅ <strong>Published</strong> — This course is visible to students.
+      {% else %}
+      ⚠️ <strong>Draft</strong> — This course is not visible to students yet.
+      {% endif %}
+    </div>
+    <a href="{{ url_for('teacher.edit_course', course_id=course.id) }}"
+       class="btn btn-sm btn-dark">
+      {{ 'Unpublish' if course.is_published else 'Publish Course' }}
+    </a>
+  </div>
+
+  <div class="row g-4">
+    <!-- Lessons -->
+    <div class="col-lg-6">
+      <div class="card h-100">
+        <div class="card-body p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0">📖 Lessons</h5>
+            <a href="{{ url_for('teacher.add_lesson', course_id=course.id) }}"
+               class="btn btn-primary btn-sm">
+              + Add Lesson
+            </a>
+          </div>
+          {% if lessons %}
+            {% for lesson in lessons %}
+            <div class="d-flex align-items-center gap-3 p-2 border-bottom">
+              <div class="lesson-icon {{ 'video' if lesson.video_url else ('pdf' if lesson.pdf_url else 'text') }}"
+                   style="width:32px;height:32px;font-size:.85rem;">
+                {{ '🎬' if lesson.video_url else ('📄' if lesson.pdf_url else '📖') }}
+              </div>
+              <div class="flex-grow-1">
+                <div class="small fw-semibold">{{ lesson.title }}</div>
+                <div class="text-muted" style="font-size:.72rem;">
+                  {{ lesson.duration or 0 }} min
+                </div>
+              </div>
+              <form method="POST"
+                    action="{{ url_for('teacher.delete_lesson', lesson_id=lesson.id) }}"
+                    id="del-lesson-{{ lesson.id }}">
+                <button type="button" class="btn btn-sm btn-outline-danger"
+                        onclick="confirmDelete('del-lesson-{{ lesson.id }}', '{{ lesson.title }}')">
+                  Delete
+                </button>
+              </form>
+            </div>
+            {% endfor %}
+          {% else %}
+          <div class="text-muted small text-center py-3">No lessons yet.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Quizzes -->
+    <div class="col-lg-6">
+      <div class="card h-100">
+        <div class="card-body p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0">📝 Quizzes</h5>
+            <a href="{{ url_for('teacher.create_quiz', course_id=course.id) }}"
+               class="btn btn-primary btn-sm">
+              + Create Quiz
+            </a>
+          </div>
+          {% if quizzes %}
+            {% for quiz in quizzes %}
+            <div class="d-flex align-items-center gap-3 p-2 border-bottom">
+              <div style="background:#ede9fe;width:32px;height:32px;border-radius:.5rem;
+                          display:flex;align-items:center;justify-content:center;">📝</div>
+              <div class="flex-grow-1">
+                <div class="small fw-semibold">{{ quiz.title }}</div>
+                <div class="text-muted" style="font-size:.72rem;">
+                  {{ quiz.questions|length }} questions · {{ quiz.time_limit }} min
+                </div>
+              </div>
+              <a href="{{ url_for('teacher.manage_quiz', quiz_id=quiz.id) }}"
+                 class="btn btn-sm btn-outline-primary">Manage</a>
+            </div>
+            {% endfor %}
+          {% else %}
+          <div class="text-muted small text-center py-3">No quizzes yet.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Assignments -->
+    <div class="col-lg-6">
+      <div class="card">
+        <div class="card-body p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0">📁 Assignments</h5>
+            <a href="{{ url_for('teacher.create_assignment', course_id=course.id) }}"
+               class="btn btn-primary btn-sm">
+              + Add Assignment
+            </a>
+          </div>
+          {% if assignments %}
+            {% for asgn in assignments %}
+            <div class="d-flex align-items-center gap-3 p-2 border-bottom">
+              <div style="background:#fef3c7;width:32px;height:32px;border-radius:.5rem;
+                          display:flex;align-items:center;justify-content:center;">📁</div>
+              <div class="flex-grow-1">
+                <div class="small fw-semibold">{{ asgn.title }}</div>
+                <div class="text-muted" style="font-size:.72rem;">
+                  Max: {{ asgn.max_marks }} marks ·
+                  {{ asgn.submissions|length }} submissions
+                </div>
+              </div>
+              <a href="{{ url_for('teacher.view_submissions', assignment_id=asgn.id) }}"
+                 class="btn btn-sm btn-outline-primary">View</a>
+            </div>
+            {% endfor %}
+          {% else %}
+          <div class="text-muted small text-center py-3">No assignments yet.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Students -->
+    <div class="col-lg-6">
+      <div class="card">
+        <div class="card-body p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0">👥 Enrolled Students</h5>
+            <a href="{{ url_for('teacher.student_progress', course_id=course.id) }}"
+               class="btn btn-sm btn-outline-primary">View All</a>
+          </div>
+          {% if enrollments %}
+            {% for enroll in enrollments[:5] %}
+            <div class="d-flex align-items-center gap-2 p-2 border-bottom">
+              <div class="avatar-sm">{{ enroll.student.full_name[0].upper() }}</div>
+              <div class="flex-grow-1">
+                <div class="small fw-semibold">{{ enroll.student.full_name }}</div>
+                <div class="progress mt-1" style="height:4px;">
+                  <div class="progress-bar" style="width:{{ enroll.progress_percent }}%;"></div>
+                </div>
+              </div>
+              <span class="text-muted small">{{ enroll.progress_percent }}%</span>
+            </div>
+            {% endfor %}
+            {% if enrollments|length > 5 %}
+            <div class="text-center mt-2">
+              <a href="{{ url_for('teacher.student_progress', course_id=course.id) }}"
+                 class="small text-primary">
+                + {{ enrollments|length - 5 }} more students
+              </a>
+            </div>
+            {% endif %}
+          {% else %}
+          <div class="text-muted small text-center py-3">No students enrolled yet.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
